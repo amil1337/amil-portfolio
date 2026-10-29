@@ -14,11 +14,8 @@ const {
   image,
   imageAlt,
   author = "Amil Ibrahimli",
-  authorImage,
 } = post.frontmatter;
 const date = postDate(post.frontmatter.date);
-const avatar =
-  authorImage || (author === "Amil Ibrahimli" ? "/images/3x4.jpg" : undefined);
 ---
 
 <article class="blog-card">
@@ -56,15 +53,6 @@ const avatar =
     }
     <div class="blog-card__footer">
       <div class="blog-card__author">
-        {
-          avatar ? (
-            <img src={avatar} alt="" width="44" height="44" loading="lazy" />
-          ) : (
-            <span class="blog-card__initial" aria-hidden="true">
-              {author.slice(0, 1)}
-            </span>
-          )
-        }
         <div>
           <span class="blog-card__byline">{labels.by} {author}</span>
           {
@@ -155,3 +143,4 @@ const avatar =
       });
     });
 </script>
+

@@ -24,7 +24,7 @@ const labels = ui(lang);
     <div class="container">
       <div class="projects-grid">
         
-        {sortedProjects.map((project, index) => <ProjectFolder project={project} index={index} lang={lang} />)}
+        {sortedProjects.map((project, index) => <ProjectFolder project={project} index={sortedProjects.length - index - 1} lang={lang} />)}
 
       </div>
     </div>

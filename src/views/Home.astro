@@ -1,5 +1,7 @@
 ---
 import { languageFromPath, localPath, ui } from '../lib/i18n';
+import profileImage from '../assets/profile.png';
+import wavingHand from '../assets/waving-hand-ios.png';
 import AboutAz from '../components/AboutAz.astro';
 import MainLayout from '../layouts/MainLayout.astro';
 import ProjectFolder from '../components/ProjectFolder.astro';
@@ -24,8 +26,8 @@ const CVTag = hasCV ? 'a' : 'button';
     <div class="container">
       <div class="hero-content">
         <div class="hero-text">
-          <h1>{labels.greeting} <span class="highlight">Amil Ibrahimli</span></h1>
-          <h2>{labels.role}</h2>
+          <h1>{lang === 'az' ? 'Salammm' : 'Hi There'} <img src={wavingHand.src} alt="👋" width="48" height="48" style="display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em;" /></h1>
+
           
           <div class="hero-buttons">
             <a href="#projects" class="button1">
@@ -44,7 +46,7 @@ const CVTag = hasCV ? 'a' : 'button';
         <div class="hero-image">
           <div class="profile-image-container">
             <div class="profile-image">
-              <img src="/images/3x4.jpg" alt="Amil Ibrahimli" />
+              <img src={profileImage.src} alt="Amil Ibrahimli" />
             </div>
           </div>
         </div>
@@ -62,15 +64,15 @@ const CVTag = hasCV ? 'a' : 'button';
         <div class="about-text">
 {lang === "az" ? <AboutAz /> : (<Fragment>
           <p>
-            Hi, I'm Amil. I am from Baku, Azerbaijan. Right now I'm in the second year of my studies at Bilkent University, in the Computer Engineering department. Before coming to Bilkent, I gained real-world coding experience with frontend development. Using HTML, CSS, and JavaScript, I've built several websites and sold them to customers. I use AI for assistance along the way, while writing the code myself and making sure I understand how it works. Below, you can find some of my projects.
+            Hi, I'm Amil. I am from Baku, Azerbaijan. Right now I'm in the second year of my studies at Bilkent University, in the Computer Engineering department. Before coming to Bilkent, I gained real-world coding experience with frontend development. Using HTML, CSS, and JavaScript, I've built several websites and sold them to customers. I use AI for assistance along the way but try to write the code myself and make sure I understand how it works. Below, you can find some of my projects.
           </p>
           <p>
             Here, at Bilkent, in <a target="_blank" href="https://catalog.bilkent.edu.tr/course/c11101.html" style="color: #007AFF; text-decoration: underline;">CS101</a> and <a target="_blank" href="https://catalog.bilkent.edu.tr/course/c11102.html" style="color: #007AFF; text-decoration: underline;">CS102</a> I had the chance of learning Java Core, OOP Principles, Exception Handling, GUI, Multithreading, etc. By the end of the semester we built a project to demonstrate our skills. Below you will find that project too. Though I still haven't chosen my final career path yet, I believe that learning the Backend could be a good starting point to understand the system and then delve into the other fields of Computer Science.
             That's why I'm learning Spring Boot right now to be more autonomous on writing Backend apps. At the end of the year, I should have completed a summer internship (see: <a target="_blank" href="https://catalog.bilkent.edu.tr/course/c11299.html" style="color: #007AFF; text-decoration: underline;">CS299</a>) in a role that aligns with my degree. I plan to go with Backend Development roles, especially the ones where I can practice and improve my Spring Boot skills.
           </p>
           <p>
-            Outside of the classes, I like to touch some grass (literally). I ride my bicycle regularly, except for the days when I get a flat tire from a thorn, and when it happens, fixing it also gives me stimulation and is kind of hobby to take care of my bike. And I go to the gym, except for the days I'm sick. I also used to pet 10 stray cats in Baku, our own home. As you can predict from the previous sentence, 
-            I like interacting with animals and I had even volunteered at Baku Zoo before coming to the college for a month. Feel free to reach out me from navbar if you want to chat about programming, hackatons, startups, or just want to swap pictures of stray cats!
+            I like to spend time in nature outside of the classes. I ride my bicycle regularly, except for the days when I get a flat tire from a thorn, and when it happens, fixing it also gives me stimulation and is kind of hobby to take care of my bike. And I go to the gym, except for the days I'm sick. I also used to pet 10 stray cats in Baku, our own home.
+            I like interacting with animals and I had even volunteered at Baku Zoo before coming to the college for a month. Feel free to reach out me from navbar if you want to chat about programming, hackatons, startups, or just want to chat.
           </p>
 </Fragment>)}
           <div class="skills-container">
@@ -95,7 +97,7 @@ const CVTag = hasCV ? 'a' : 'button';
         <div class="section-divider"></div>
       </div>
       <div class="projects-grid">
-        {featuredProjects.map((project, index) => <ProjectFolder project={project} index={index} lang={lang} />)}
+        {featuredProjects.map((project, index) => <ProjectFolder project={project} index={sortedProjects.length - index - 1} lang={lang} />)}
 
       </div>
       <div class="view-more" style="margin-top: 2rem;">
@@ -139,3 +141,4 @@ const CVTag = hasCV ? 'a' : 'button';
     </div>
   </section>
 </MainLayout>
+
