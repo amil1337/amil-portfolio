@@ -9,16 +9,16 @@ interface Props {
       descriptionAz?: string;
       description?: string;
       image?: string;
+      imageIsLogo?: boolean;
       tech?: string[];
-      github: string;
-    };
+    } & ({ website: string; github?: string } | { website?: undefined; github: string });
   };
   index: number;
   lang?: Language;
 }
 const { project, index, lang = "en" } = Astro.props;
 const labels = ui(lang);
-const { image, tech = [], github } = project.frontmatter;
+const { image, imageIsLogo, tech = [], github, website } = project.frontmatter;
 const title =
   lang === "az"
     ? project.frontmatter.titleAz ||
@@ -33,10 +33,10 @@ const description =
 
 <a
   class="project-folder"
-  href={github}
+  href={website ?? github}
   target="_blank"
   rel="noopener noreferrer"
-  aria-label={`${title} — ${labels.newTab}`}
+  aria-label={`${title} — ${website ? labels.websiteNewTab : labels.newTab}`}
 >
   <span class="folder-tab">
     <svg
@@ -59,7 +59,13 @@ const description =
         >
         {
           image ? (
-            <img src={image} alt="" loading="lazy" decoding="async" />
+            <img
+              class:list={{ "folder-logo": imageIsLogo }}
+              src={image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <span class="folder-placeholder" aria-hidden="true">
               &lt;/&gt;
@@ -75,8 +81,8 @@ const description =
         {tech.map((t) => <li>{t}</li>)}
       </ul>
       <div class="folder-footer">
-        <span class="folder-repository"
-          ><svg
+        <span class="folder-link">
+          {!website && <svg
             viewBox="0 0 24 24"
             width="18"
             height="18"
@@ -88,10 +94,9 @@ const description =
             aria-hidden="true"
             ><path
               d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-3c3-.3 6-1.5 6-5a4 4 0 0 0-1-3c.3-1 .3-2-.1-3-1.5 0-3 1-3 1a11 11 0 0 0-6 0s-1.5-1-3-1c-.4 1-.4 2-.1 3a4 4 0 0 0-1 3c0 3.5 3 4.7 6 5a3.5 3.5 0 0 0-1 3v4"
-            ></path></svg
-          >
-          {labels.repository}</span
-        >
+            ></path></svg>}
+          {website ? labels.website : labels.repository}
+        </span>
         <CardArrow size={34} />
       </div>
     </div>
@@ -192,6 +197,12 @@ const description =
     aspect-ratio: 16 / 9;
     object-fit: cover;
   }
+  .folder-image .folder-logo {
+    box-sizing: border-box;
+    background: #fff;
+    object-fit: contain;
+    padding-inline: 16%;
+  }
   .folder-placeholder {
     display: grid;
     place-items: center;
@@ -247,7 +258,7 @@ const description =
     padding-top: 14px;
     border-top: 1px dashed var(--color-border);
   }
-  .folder-repository {
+  .folder-link {
     display: flex;
     align-items: center;
     gap: 8px;

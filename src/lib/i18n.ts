@@ -8,6 +8,7 @@ const en = {
   skills: 'Skills & Technologies', featured: 'Featured Projects', allProjects: 'View All Projects', recent: 'Recent blog', allBlogs: 'View All Blogs',
   projectsIntro: 'A collection of my work', blogIntro: 'Thoughts, tutorials, and insights', noPosts: 'No blog posts yet.',
   project: 'Project', repository: 'Open repository', newTab: 'open GitHub repository in a new tab', technologies: 'Technologies',
+  website: 'Visit website', websiteNewTab: 'open website in a new tab',
   by: 'By', published: 'Published', share: 'Share article', copied: 'Article link copied.', copy: 'Copy this article link:', shareError: 'Unable to share. Copy the article link from your address bar.',
   unavailable: 'This article is not available in English yet. The Azerbaijani original is shown below.', original: 'Azerbaijani article',
 };
@@ -17,6 +18,7 @@ const az: typeof en = {
   skills: 'Bacarıqlar və texnologiyalar', featured: 'Seçilmiş layihələr', allProjects: 'Bütün layihələrə bax', recent: 'Son bloq yazıları', allBlogs: 'Bütün yazılara bax',
   projectsIntro: 'İşlərim, təcrübələrim və layihələrim', blogIntro: 'Düşüncələr, təlimatlar və təcrübələr', noPosts: 'Hələ bloq yazısı yoxdur.',
   project: 'Layihə', repository: 'Repozitoriyaya bax', newTab: 'GitHub repozitoriyasını yeni vərəqdə aç', technologies: 'Texnologiyalar',
+  website: 'Sayta keç', websiteNewTab: 'saytı yeni vərəqdə aç',
   by: 'Müəllif:', published: 'Dərc edilib', share: 'Yazını paylaş', copied: 'Yazının linki kopyalandı.', copy: 'Yazının linkini kopyala:', shareError: 'Paylaşmaq mümkün olmadı. Linki ünvan sətrindən kopyala.',
   unavailable: 'Bu yazının Azərbaycan dilinə tərcüməsi hələ yoxdur. Aşağıda ingiliscə orijinalı göstərilir.', original: 'İngiliscə yazı',
 };
