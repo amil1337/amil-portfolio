@@ -6,5 +6,5 @@ description: "A competitive examination platform for academic testing and runnin
 image: "/images/thumbnail.png"
 tech: ["Java", "JavaFX", "Maven", "SQLite"]
 github: "https://github.com/NamazovMete/ExamCore"
-order: 2
+order: 3
 ---
