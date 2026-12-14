@@ -110,8 +110,10 @@ export default function BookCarousel({ books, scrollToPosition }: BookCarouselPr
   const ratios = useMemo(() => books.map(shelfSpineRatio), [books])
   const layout = layoutShelf(bounds.width, bounds.height, reduceMotion ? active : position, ratios)
   // Keep the hinge over the shelf slot, nudging it inward if the swung cover needs room.
-  const spinePosition = (bounds.width - layout.coverWidth) / 2
-  const openShift = Math.max(0, layout.coverWidth * 1.04 + 12 - spinePosition)
+  const openCoverWidth = Math.min(layout.coverWidth, Math.max(1, (bounds.width - 24) / 2.08))
+  const openScale = openCoverWidth / layout.coverWidth
+  const spinePosition = (bounds.width - openCoverWidth) / 2
+  const openShift = Math.max(0, openCoverWidth * 1.04 + 12 - spinePosition)
 
   useLayoutEffect(() => {
     const container = scope.current
@@ -219,6 +221,8 @@ export default function BookCarousel({ books, scrollToPosition }: BookCarouselPr
           style={{
             '--shelf-art-height': `${layout.artHeight}px`,
             '--jacket-width': `${layout.coverWidth}px`,
+            '--open-jacket-width': `${openCoverWidth}px`,
+            '--open-shelf-art-height': `${layout.artHeight * openScale}px`,
             '--open-book-shift': `${openShift}px`,
           } as CSSProperties}>
           <div className="shelf-track">
@@ -233,6 +237,7 @@ export default function BookCarousel({ books, scrollToPosition }: BookCarouselPr
                 '--shelf-center': `${center}px`,
                 '--shelf-hit-width': `${width}px`,
                 '--book-depth': `${layout.depths[slot]}px`,
+                '--open-book-depth': `${layout.depths[slot] * openScale}px`,
                 '--shelf-angle': `${angle}deg`,
                 '--shelf-layer': reading ? 100 : 2 + Math.round(openness * 20),
                 '--shelf-scale': 1 + 0.04 * openness,

@@ -19,7 +19,7 @@ export function shelfSpineRatio(book: Book) {
 function restingShelf(width: number, height: number, active: number, ratios: readonly number[]) {
   const count = ratios.length
   const availablePairs = count < 2 ? 0 : Math.max(1, Math.floor((count - 1) / 2))
-  const pairs = Math.min(availablePairs, width >= 820 ? 4 : width >= 570 ? 3 : 2)
+  const pairs = Math.min(availablePairs, width >= 820 ? 4 : width >= 570 ? 3 : width >= 480 ? 2 : 1)
   const minGap = width < 480 ? 6 : 10
   const preferredGap = Math.max(minGap, Math.min(18, width * 0.024))
   const widest = ratios.reduce((maximum, ratio) => Math.max(maximum, ratio), 0)

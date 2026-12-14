@@ -12,6 +12,18 @@
   min-inline-size: 0;
 }
 
+@media (width < 48rem) {
+  .book-shelf-reserved {
+    --shelf-stage-height: min(clamp(12rem, 76vw, 25rem), max(10rem, 100svh - 11rem));
+  }
+
+  .book-shelf-reserved .shelf-volume[data-open] {
+    --jacket-width: var(--open-jacket-width);
+    --shelf-art-height: var(--open-shelf-art-height);
+    --book-depth: var(--open-book-depth);
+  }
+}
+
 .shelf-scroll-scope::after {
   content: '';
   display: block;

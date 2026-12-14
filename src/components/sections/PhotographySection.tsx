@@ -1,5 +1,6 @@
-import { lazy, Suspense, useRef, useState, type KeyboardEvent } from 'react'
+import { lazy, Suspense, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { useInView, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { VerticalCutReveal } from '@/components/motion/VerticalCutReveal'
 import { CarouselDigits } from '@/components/ui/flex-carousel/CarouselDigits'
 import { PhotoLightbox } from '@/components/ui/PhotoLightbox'
@@ -12,6 +13,15 @@ const frames = PHOTOGRAPHY_FRAMES
 const total = frames.length
 const formatNumber = (number: number) => String(number).padStart(2, '0')
 const wrapIndex = (index: number) => (index + total) % total
+const mobileGalleryQuery = '(width < 48rem)'
+
+function subscribeToMobileGallery(onChange: () => void) {
+  const query = window.matchMedia(mobileGalleryQuery)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+const isMobileGallery = () => window.matchMedia(mobileGalleryQuery).matches
 
 function PhotographyCarousel() {
   const [activeIndex, setActiveIndex] = useState(0)
@@ -23,10 +33,11 @@ function PhotographyCarousel() {
   const stageRef = useRef<HTMLDivElement>(null)
   const nearViewport = useInView(stageRef, { once: true, margin: '1100px 0px' })
   const shouldReduceMotion = useReducedMotion()
-  const useStillCarousel = webglUnavailable || shouldReduceMotion || total === 1
+  const mobile = useSyncExternalStore(subscribeToMobileGallery, isMobileGallery, () => false)
+  const useStillCarousel = mobile || webglUnavailable || shouldReduceMotion || total === 1
   const current = frames[activeIndex]
-  const selectedIndex = focusedIndex ?? activeIndex
-  const offsets = total > 2 ? [-1, 0, 1] : total === 2 ? [0, 1] : [0]
+  const selectedIndex = mobile ? activeIndex : focusedIndex ?? activeIndex
+  const offsets = mobile || total === 1 ? [0] : total === 2 ? [0, 1] : [-1, 0, 1]
 
   const updatePhotoStatus = (index: number, status: 'ready' | 'error') => {
     setPhotoStatuses((statuses) => statuses[index] === status ? statuses : { ...statuses, [index]: status })
@@ -48,7 +59,8 @@ function PhotographyCarousel() {
       step(event.key === 'ArrowLeft' ? -1 : 1)
     } else if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault()
-      toggleStillFocus(activeIndex)
+      if (mobile) setPhotoIndex(activeIndex)
+      else toggleStillFocus(activeIndex)
     } else if (event.key === 'Escape' && focusedIndex !== null) {
       event.preventDefault()
       setFocusedIndex(null)
@@ -62,7 +74,7 @@ function PhotographyCarousel() {
         {nearViewport && (useStillCarousel ? (
           <div
             className="photography-still-track"
-            data-focused={focusedIndex !== null || undefined}
+            data-focused={!mobile && focusedIndex !== null || undefined}
             role="region"
             aria-roledescription="carousel"
             aria-label={PHOTO_UI.gallery}
@@ -70,13 +82,13 @@ function PhotographyCarousel() {
             onKeyDown={handleKeyDown}
             onTouchStart={(event) => {
               const touch = event.touches[0]
-              touchStart.current = { x: touch.clientX, y: touch.clientY }
+              touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null
             }}
             onTouchEnd={(event) => {
               const start = touchStart.current
               touchStart.current = null
-              if (!start) return
               const touch = event.changedTouches[0]
+              if (!start || !touch) return
               const distanceX = touch.clientX - start.x
               const distanceY = touch.clientY - start.y
               if (Math.abs(distanceX) > Math.max(36, Math.abs(distanceY) * 1.4)) {
@@ -94,8 +106,9 @@ function PhotographyCarousel() {
                   <button
                     type="button"
                     aria-label={active ? PHOTO_UI.enlarge(frame.title) : PHOTO_UI.show(index + 1, total, frame.title)}
-                    aria-pressed={focusedIndex === index}
-                    onClick={() => toggleStillFocus(index)}
+                    aria-pressed={mobile ? undefined : focusedIndex === index}
+                    aria-haspopup={mobile ? 'dialog' : undefined}
+                    onClick={() => mobile ? setPhotoIndex(index) : toggleStillFocus(index)}
                   >
                     {photoStatuses[index] === 'error' ? (
                       <span className="photography-still-placeholder block" aria-hidden="true" />
@@ -160,10 +173,22 @@ function PhotographyCarousel() {
           <p className="sr-only">Photo {activeIndex + 1} of {total}. {current.alt}</p>
           {photoStatuses[activeIndex] === 'error' && <p className="mt-2 text-xs">{PHOTO_UI.error}</p>}
         </div>
-        <p aria-hidden="true" className="tabular-nums-mono mt-2 inline-flex items-center gap-1 text-xs text-[#F4F4F0]/65">
-          <CarouselDigits value={activeIndex + 1} />
-          <span>/ {formatNumber(total)}</span>
-        </p>
+        <div className="mt-2 flex items-center justify-center gap-4">
+          {mobile && total > 1 && (
+            <button type="button" aria-label="Previous photo" className="photo-lightbox-control pointer-events-auto" onClick={() => step(-1)}>
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+          )}
+          <p aria-hidden="true" className="tabular-nums-mono inline-flex items-center gap-1 text-xs text-[#F4F4F0]/65">
+            <CarouselDigits value={activeIndex + 1} />
+            <span>/ {formatNumber(total)}</span>
+          </p>
+          {mobile && total > 1 && (
+            <button type="button" aria-label="Next photo" className="photo-lightbox-control pointer-events-auto" onClick={() => step(1)}>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
         {/* Reserve the lightbox action's height before the gallery mounts. */}
         <div className="min-h-12">
           {nearViewport && (

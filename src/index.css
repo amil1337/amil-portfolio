@@ -390,6 +390,22 @@
   object-fit: contain;
 }
 
+@media (width < 48rem) {
+  .photography-carousel {
+    --photo-stage-height: min(128vw, 72svh);
+  }
+
+  .photography-still-track {
+    padding-inline: clamp(0.5rem, 3vw, 1rem);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .photography-still-card[data-current] {
+    min-height: 0;
+    height: 100%;
+  }
+}
+
 .photography-still-placeholder {
   border: 1px solid rgb(244 244 240 / 0.14);
   background: #20262D;
