@@ -166,20 +166,20 @@ function PhotographyCarousel() {
       </div>
 
       <div className="photography-carousel-caption">
-        <div aria-live="polite" aria-atomic="true">
+        <div className="photography-photo-description" aria-live="polite" aria-atomic="true">
           <p className="text-[0.9375rem] font-semibold leading-snug">{current.title}</p>
           <p className="tabular-nums-mono mt-1 text-xs text-[#F4F4F0]/75">{current.location}</p>
           <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-[#F4F4F0]/85">{current.caption}</p>
           <p className="sr-only">Photo {activeIndex + 1} of {total}. {current.alt}</p>
           {photoStatuses[activeIndex] === 'error' && <p className="mt-2 text-xs">{PHOTO_UI.error}</p>}
         </div>
-        <div className="mt-2 flex items-center justify-center gap-4">
+        <div className="photography-carousel-controls mt-2 flex items-center justify-center gap-4">
           {mobile && total > 1 && (
             <button type="button" aria-label="Previous photo" className="photo-lightbox-control pointer-events-auto" onClick={() => step(-1)}>
               <ArrowLeft size={18} aria-hidden="true" />
             </button>
           )}
-          <p aria-hidden="true" className="tabular-nums-mono inline-flex items-center gap-1 text-xs text-[#F4F4F0]/65">
+          <p aria-hidden="true" className="photography-carousel-count tabular-nums-mono inline-flex items-center gap-1 text-xs text-[#F4F4F0]/65">
             <CarouselDigits value={activeIndex + 1} />
             <span>/ {formatNumber(total)}</span>
           </p>
@@ -194,7 +194,7 @@ function PhotographyCarousel() {
           {nearViewport && (
             <button
               type="button"
-              className="pointer-events-auto mt-1 min-h-11 cursor-pointer px-2 text-xs text-[#F4F4F0]/80 underline underline-offset-4 hover:text-[#F4F4F0]"
+              className="pointer-events-auto mt-1 min-h-11 cursor-pointer px-2 text-xs text-[#F4F4F0]/80 underline underline-offset-4 hover:text-[#F4F4F0] max-md:w-28"
               aria-label={`Enlarge photo, ${frames[selectedIndex].title}`}
               aria-haspopup="dialog"
               onClick={() => setPhotoIndex(selectedIndex)}

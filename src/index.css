@@ -401,8 +401,32 @@
   }
 
   .photography-still-card[data-current] {
+    grid-template-rows: minmax(0, 1fr);
     min-height: 0;
     height: 100%;
+  }
+
+  .photography-still-card[data-current] img {
+    object-fit: cover;
+  }
+
+  .photography-carousel-caption {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .photography-photo-description {
+    order: 1;
+  }
+
+  .photography-carousel-controls {
+    display: grid;
+    grid-template-columns: 2.75rem 4rem 2.75rem;
+    justify-items: center;
+  }
+
+  .photography-carousel-count {
+    grid-column: 2;
   }
 }
 
