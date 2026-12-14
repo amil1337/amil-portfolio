@@ -6,9 +6,11 @@ import { useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import type { Book } from '@/data/books'
 import { bookAppearance, sampleCover } from '@/lib/bookAppearance'
-import { clampBookIndex, layoutShelf, shelfSpineRatio } from '@/lib/shelfLayout'
+import { clampBookIndex, createShelfLayout, shelfSpineRatio } from '@/lib/shelfLayout'
 
 const CENTER_TOLERANCE = 0.04
+const SETTLE_TOLERANCE = 0.008
+const MOBILE_SMOOTHING_MS = 45
 
 const BookArt = memo(function BookArt({ book, children }: { book: Book; children?: ReactNode }) {
   const [palette, setPalette] = useState<ReturnType<typeof sampleCover>>()
@@ -108,7 +110,8 @@ export default function BookCarousel({ books, scrollToPosition }: BookCarouselPr
   const centered = Math.abs(position - active) < CENTER_TOLERANCE
   const opened = active === openSlot
   const ratios = useMemo(() => books.map(shelfSpineRatio), [books])
-  const layout = layoutShelf(bounds.width, bounds.height, reduceMotion ? active : position, ratios)
+  const layoutAt = useMemo(() => createShelfLayout(bounds.width, bounds.height, ratios), [bounds, ratios])
+  const layout = layoutAt(reduceMotion ? active : position)
   // Keep the hinge over the shelf slot, nudging it inward if the swung cover needs room.
   const openCoverWidth = Math.min(layout.coverWidth, Math.max(1, (bounds.width - 24) / 2.08))
   const openScale = openCoverWidth / layout.coverWidth
@@ -121,18 +124,30 @@ export default function BookCarousel({ books, scrollToPosition }: BookCarouselPr
     const element = stage.current
     if (!container || !sticky || !element) return
 
+    const mobile = window.matchMedia('(width < 48rem)')
     let frame: number | null = null
-    const update = () => {
+    let lastTime: number | null = null
+    let rendered: number | null = null
+    let range = getScrollRange(container, sticky)
+    const update = (time: number) => {
       frame = null
-      const { start, distance } = getScrollRange(container, sticky)
-      const next = distance > 0 ? clampBookIndex((window.scrollY - start) * steps / distance, steps + 1) : 0
-      setPosition(next)
-      setOpenSlot((slot) => slot !== null && Math.abs(next - slot) > 0.25 ? null : slot)
+      const { start, distance } = range
+      const target = distance > 0 ? clampBookIndex((window.scrollY - start) * steps / distance, steps + 1) : 0
+      const previous = rendered ?? target
+      const gap = target - previous
+      const smooth = mobile.matches && !reduceMotion && Math.abs(gap) > SETTLE_TOLERANCE && Math.abs(gap) < 2
+      const elapsed = lastTime === null ? 1000 / 60 : Math.min(48, time - lastTime)
+      rendered = smooth ? previous + gap * (1 - Math.exp(-elapsed / MOBILE_SMOOTHING_MS)) : target
+      setPosition(rendered)
+      setOpenSlot((slot) => slot !== null && Math.abs(target - slot) > 0.25 ? null : slot)
+      lastTime = smooth ? time : null
+      if (smooth) queueUpdate()
     }
     const queueUpdate = () => {
       if (frame === null) frame = window.requestAnimationFrame(update)
     }
     const measure = () => {
+      range = getScrollRange(container, sticky)
       const { width, height: stageHeight } = element.getBoundingClientRect()
       const height = stageHeight - parseFloat(getComputedStyle(element).paddingBlockStart)
       setBounds((previous) => previous.width === width && previous.height === height ? previous : { width, height })
@@ -142,18 +157,21 @@ export default function BookCarousel({ books, scrollToPosition }: BookCarouselPr
     const observer = new ResizeObserver(measure)
     observer.observe(container)
     observer.observe(element)
+    observer.observe(document.body)
     measure()
+    window.addEventListener('resize', measure)
     window.addEventListener('scroll', queueUpdate, { passive: true })
     window.addEventListener('wheel', cancelFocus, { passive: true })
     window.addEventListener('touchstart', cancelFocus, { passive: true })
     return () => {
       observer.disconnect()
       if (frame !== null) window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', measure)
       window.removeEventListener('scroll', queueUpdate)
       window.removeEventListener('wheel', cancelFocus)
       window.removeEventListener('touchstart', cancelFocus)
     }
-  }, [steps])
+  }, [steps, reduceMotion])
 
   useLayoutEffect(() => {
     if (focusTarget.current === active && centered) {

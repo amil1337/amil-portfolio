@@ -15,6 +15,7 @@
 @media (width < 48rem) {
   .book-shelf-reserved {
     --shelf-stage-height: min(clamp(12rem, 76vw, 25rem), max(10rem, 100svh - 11rem));
+    --shelf-scroll-step: clamp(6.5rem, 16svh, 9rem);
   }
 
   .book-shelf-reserved .shelf-volume[data-open] {
@@ -80,6 +81,17 @@ main:not([inert]) .shelf-sticky[data-reading] {
 .shelf-volume[data-current] {
   perspective: 2400px;
   perspective-origin: 0 50%;
+}
+
+@media (width < 48rem) {
+  .shelf-volume {
+    perspective: 2400px;
+    perspective-origin: 0 50%;
+  }
+
+  .shelf-volume .shelf-spine {
+    filter: none;
+  }
 }
 
 .shelf-volume-button {

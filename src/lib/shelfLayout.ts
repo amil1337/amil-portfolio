@@ -75,34 +75,38 @@ function restingShelf(width: number, height: number, active: number, ratios: rea
 }
 
 
-export function layoutShelf(width: number, height: number, position: number, ratios: readonly number[]) {
-  const index = clampBookIndex(position, ratios.length)
-  const before = Math.floor(index)
-  const progress = index - before
-  const start = restingShelf(width, height, before, ratios)
-  if (progress === 0) return start
+export function createShelfLayout(width: number, height: number, ratios: readonly number[]) {
+  const stops = Array.from({ length: Math.max(1, ratios.length) }, (_, index) =>
+    restingShelf(width, height, index, ratios))
+  const transitions = stops.slice(0, -1).map((start, index) => {
+    const first = new Map(start.slots.map((slot) => [slot.slot, slot]))
+    const last = new Map(stops[index + 1].slots.map((slot) => [slot.slot, slot]))
+    const slots = [...new Set([...first.keys(), ...last.keys()])].sort((a, b) => a - b)
+    return slots.map((slot) => {
+      const from = first.get(slot) ?? last.get(slot)!
+      const to = last.get(slot) ?? from
+      return { from, to, early: first.get(slot) ?? to }
+    })
+  })
 
-  const end = restingShelf(width, height, before + 1, ratios)
-  const first = new Map(start.slots.map((slot) => [slot.slot, slot]))
-  const last = new Map(end.slots.map((slot) => [slot.slot, slot]))
-  const slots = [...new Set([...first.keys(), ...last.keys()])].sort((a, b) => a - b)
-  const nearest = progress < 0.5 ? first : last
-  const mix = (from: number, to: number, amount = progress) => from + (to - from) * amount
-  const turn = progress * progress * (3 - 2 * progress)
+  return (position: number) => {
+    const index = clampBookIndex(position, ratios.length)
+    const before = Math.floor(index)
+    const progress = index - before
+    const start = stops[before]
+    if (progress === 0) return start
 
-  return {
-    ...start,
-    slots: slots.map((index) => {
-      const from = first.get(index) ?? last.get(index)!
-      const to = last.get(index) ?? from
-      const flags = nearest.get(index) ?? to
-      return {
-        ...flags,
+    const mix = (from: number, to: number, amount = progress) => from + (to - from) * amount
+    const turn = progress * progress * (3 - 2 * progress)
+    return {
+      ...start,
+      slots: transitions[before].map(({ from, to, early }) => ({
+        ...(progress < 0.5 ? early : to),
         center: mix(from.center, to.center),
         width: mix(from.width, to.width),
         angle: mix(from.angle, to.angle, turn),
         openness: mix(from.openness, to.openness, turn),
-      }
-    }),
+      })),
+    }
   }
 }
