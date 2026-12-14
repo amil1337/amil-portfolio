@@ -102,7 +102,7 @@ export const EDUCATION: EducationItem[] = [
     period: 'In progress',
     details: 'Java programming and object-oriented design, including a team project to build a desktop exam app.',
     logo: '/images/bilkent-logo.png',
-    courseLinks: ['CS101', 'CS102', 'CS211', 'CS223', 'CS299'],
+    courseLinks: ['CS101', 'CS102', 'CS211', 'CS223'],
   },
   {
     id: 'fritl',
