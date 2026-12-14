@@ -19,6 +19,16 @@ export const PHOTO_UI = {
 
 export const PHOTOGRAPHY_FRAMES: PhotoFrame[] = [
   {
+    id: 'frame-03',
+    src: '/media/photography/photo_3_2026-12-11_05-13-38.jpg',
+    previewSrc: '/media/photography/previews/photo_3_2026-12-11_05-13-38.webp',
+    aspectRatio: 0.75,
+    title: 'From the crowd',
+    location: 'METU, Ankara',
+    caption: 'Madrigal performs “Seni Dert Etmeler” live at METU.',
+    alt: 'Musicians stand in red stage light and haze above the silhouettes of the audience.',
+  },
+  {
     id: 'frame-01',
     src: '/media/photography/photo_1_2026-12-11_05-13-38.jpg',
     previewSrc: '/media/photography/previews/photo_1_2026-12-11_05-13-38.webp',
@@ -37,16 +47,6 @@ export const PHOTOGRAPHY_FRAMES: PhotoFrame[] = [
     location: 'Kentpark, Ankara',
     caption: 'A thin strip of pink between the city and the blue.',
     alt: 'Traffic moves along a city road at dusk, with two towers against a pink and blue sky.',
-  },
-  {
-    id: 'frame-03',
-    src: '/media/photography/photo_3_2026-12-11_05-13-38.jpg',
-    previewSrc: '/media/photography/previews/photo_3_2026-12-11_05-13-38.webp',
-    aspectRatio: 0.75,
-    title: 'From the crowd',
-    location: 'METU, Ankara',
-    caption: 'Madrigal performs “Seni Dert Etmeler” live at METU.',
-    alt: 'Musicians stand in red stage light and haze above the silhouettes of the audience.',
   },
   {
     id: 'frame-04',
