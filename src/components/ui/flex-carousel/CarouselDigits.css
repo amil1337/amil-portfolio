@@ -1,0 +1,25 @@
+.carousel-digits {
+  display: inline-flex;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.carousel-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.carousel-digit-reel {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-digit-reel > span {
+  height: 1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-digit-reel { transition: none; }
+}
